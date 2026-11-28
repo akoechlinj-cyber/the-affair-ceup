@@ -16,6 +16,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500;1,600&family=Pinyon+Script&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="assets/img/arch.jpg?v=2">
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
 <style>
 /* ═══════════════════════════════════════════════════════════
@@ -4835,12 +4836,19 @@ async function showMiEntrada(verifiedResponse = null) {
 
   if (canDownload) {
     setTimeout(() => {
-      // Mismo contenido y misma densidad que el QR del correo: solo el ID, corrección media.
-      new QRCode(document.getElementById('qrbox'), {
-        text: t.id,
-        width: 220, height: 220,
-        correctLevel: QRCode.CorrectLevel.M
-      });
+      // Idéntico al QR del correo: solo el ID, modo alfanumérico (21x21), corrección media, borde de 4.
+      const box = document.getElementById('qrbox');
+      try {
+        const id = String(t.id);
+        const q = qrcode(0, 'M');
+        q.addData(id, /^[0-9A-Z $%*+\-.\/:]+$/.test(id) ? 'Alphanumeric' : 'Byte');
+        q.make();
+        box.innerHTML = q.createImgTag(8, 4, 'Código QR ' + id);
+        const im = box.querySelector('img');
+        if (im) { im.style.width = '220px'; im.style.height = '220px'; im.style.imageRendering = 'pixelated'; im.style.display = 'block'; }
+      } catch (_) {
+        new QRCode(box, { text: t.id, width: 220, height: 220, correctLevel: QRCode.CorrectLevel.M });
+      }
     }, 100);
   }
 
@@ -4965,7 +4973,8 @@ async function downloadTicket() {
     const img = new Image();
     img.onload = () => {
       ctx.fillStyle = '#fff'; ctx.fillRect(280,560,240,240);
-      ctx.drawImage(img, 290, 570, 220, 220);
+      ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(img, 290, 570, 220, 220);
       finishCanvas();
     };
     img.src = qrImg.src;
