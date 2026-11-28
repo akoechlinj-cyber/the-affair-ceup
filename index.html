@@ -4843,7 +4843,7 @@ async function showMiEntrada(verifiedResponse = null) {
         const q = qrcode(0, 'M');
         q.addData(id, /^[0-9A-Z $%*+\-.\/:]+$/.test(id) ? 'Alphanumeric' : 'Byte');
         q.make();
-        box.innerHTML = q.createImgTag(8, 4, 'Código QR ' + id);
+        box.innerHTML = q.createImgTag(8, 24, 'Código QR ' + id);
         const im = box.querySelector('img');
         if (im) { im.style.width = '220px'; im.style.height = '220px'; im.style.imageRendering = 'pixelated'; im.style.display = 'block'; }
       } catch (_) {
