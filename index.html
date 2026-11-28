@@ -850,6 +850,7 @@ body::after{ background:radial-gradient(ellipse at 50% 0%, rgba(212,175,99,.20),
   <a href="#" class="brand" onclick="showSection('home');return false;" aria-label="the Affair — inicio"><img src="assets/img/logo.png" alt="the Affair"></a>
   <div class="nav-links">
     <a href="#" class="nav-link" onclick="goLanding('la-noche');return false;">La noche</a>
+    <a href="#" class="nav-link" onclick="goLanding('el-local');return false;">El local</a>
     <a href="#" class="nav-link" onclick="goLanding('etapas');return false;">Etapas</a>
     <a href="#" class="nav-link" onclick="goLanding('boxes');return false;">Boxes</a>
     <a href="#" class="nav-link" onclick="goTickets();return false;">Entradas</a>
@@ -873,11 +874,12 @@ body::after{ background:radial-gradient(ellipse at 50% 0%, rgba(212,175,99,.20),
 
 <div id="mobile-nav-menu" class="hidden">
   <a href="#" onclick="toggleMobileMenu();goLanding('la-noche');return false;"><small>01</small>La noche</a>
-  <a href="#" onclick="toggleMobileMenu();goLanding('etapas');return false;"><small>02</small>Etapas</a>
-  <a href="#" onclick="toggleMobileMenu();goLanding('boxes');return false;"><small>03</small>Boxes</a>
-  <a href="#" onclick="toggleMobileMenu();goTickets();return false;"><small>04</small>Entradas</a>
-  <a href="#" onclick="toggleMobileMenu();goAddons();return false;"><small>05</small>Add-ons</a>
-  <a href="#" onclick="toggleMobileMenu();showSection('carta');return false;"><small>06</small>Carta</a>
+  <a href="#" onclick="toggleMobileMenu();goLanding('el-local');return false;"><small>02</small>El local</a>
+  <a href="#" onclick="toggleMobileMenu();goLanding('etapas');return false;"><small>03</small>Etapas</a>
+  <a href="#" onclick="toggleMobileMenu();goLanding('boxes');return false;"><small>04</small>Boxes</a>
+  <a href="#" onclick="toggleMobileMenu();goTickets();return false;"><small>05</small>Entradas</a>
+  <a href="#" onclick="toggleMobileMenu();goAddons();return false;"><small>06</small>Add-ons</a>
+  <a href="#" onclick="toggleMobileMenu();showSection('carta');return false;"><small>07</small>Carta</a>
   <p class="mm-foot">28 · 11 · 2026 — Villa</p>
 </div>
 
@@ -965,6 +967,53 @@ body::after{ background:radial-gradient(ellipse at 50% 0%, rgba(212,175,99,.20),
         <h2 class="sec-title split" style="margin:18px 0 26px">Ven vestido para <em>robar</em> la boda</h2>
         <p class="lede rv">Ponte tu mejor outfit, trae a tu pareja de baile y ven a armar el mejor after de boda de tu vida.</p>
         <p class="pull rv" style="--d:.15s;font-size:clamp(26px,3.4vw,40px)">Elegante, pero listo para la pista.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- EL LOCAL -->
+  <section class="l-sec" id="el-local">
+    <style>
+      #el-local{ background:radial-gradient(ellipse at 20% 10%, #2A2010 0%, var(--ink) 65%); }
+      #el-local .local-grid{ display:grid; grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr); gap:clamp(32px,6vw,80px); align-items:center; }
+      #el-local .local-name{ font-family:var(--serif); font-weight:300; font-style:italic; font-size:clamp(44px,6.4vw,84px); line-height:1; margin:10px 0 12px; }
+      #el-local .local-addr{ font-family:var(--sans); font-size:12px; letter-spacing:.24em; text-transform:uppercase; color:var(--gold); }
+      #el-local .steps{ list-style:none; margin:30px 0 34px; padding:0; border-top:1px solid rgba(212,175,99,.22); }
+      #el-local .steps li{ display:flex; gap:18px; align-items:baseline; padding:16px 0; border-bottom:1px solid rgba(212,175,99,.22); }
+      #el-local .steps .n{ font-family:var(--serif); font-style:italic; font-size:30px; line-height:1; min-width:30px; background:var(--foil); -webkit-background-clip:text; background-clip:text; color:transparent; }
+      #el-local .steps .t{ font-family:var(--serif); font-size:clamp(19px,2vw,23px); line-height:1.35; color:rgba(245,238,226,.9); }
+      #el-local .steps .t b{ font-weight:500; color:var(--champagne); }
+      #el-local .local-btns{ display:flex; flex-wrap:wrap; gap:12px; }
+      #el-local .map-frame{ position:relative; border-radius:220px 220px 22px 22px; padding:8px; background:var(--foil); box-shadow:0 40px 80px -40px rgba(0,0,0,.9); }
+      #el-local .map-in{ position:relative; border-radius:212px 212px 16px 16px; overflow:hidden; aspect-ratio:4/5; background:#1A140B; }
+      #el-local iframe{ position:absolute; inset:0; width:100%; height:100%; border:0; filter:sepia(.35) saturate(.85) contrast(.95); }
+      #el-local .map-tag{ position:absolute; left:50%; bottom:22px; transform:translateX(-50%); padding:8px 18px; border-radius:99px; background:rgba(13,10,5,.88); border:1px solid rgba(212,175,99,.6); font-family:var(--sans); font-size:10px; letter-spacing:.28em; text-transform:uppercase; color:var(--champagne); white-space:nowrap; pointer-events:none; }
+      @media (max-width:820px){
+        #el-local .local-grid{ grid-template-columns:1fr; }
+        #el-local .map-frame{ max-width:420px; width:100%; margin:0 auto; }
+        #el-local .local-btns .btn{ flex:1 1 100%; }
+      }
+    </style>
+    <div class="l-wrap local-grid">
+      <div class="local-copy">
+        <p class="eyebrow rv">El local · Cómo llegar</p>
+        <h2 class="local-name foil-text rv" style="--d:.1s">Paraíso del Sur</h2>
+        <p class="local-addr rv" style="--d:.15s">Panamericana Sur km 20.5 · Lima</p>
+        <ol class="steps rv" style="--d:.2s">
+          <li><span class="n">1</span><span class="t">Hay <b>una sola entrada general</b> al recinto.</span></li>
+          <li><span class="n">2</span><span class="t">Ingresa y <b>sigue de frente hasta el fondo</b>.</span></li>
+          <li><span class="n">3</span><span class="t">Al fondo, <b>a la izquierda</b>, está el local de <em>the Affair</em>.</span></li>
+        </ol>
+        <div class="local-btns rv" style="--d:.25s">
+          <a class="btn btn-gold" href="https://maps.app.goo.gl/UnbDwoZyWDSpDxjh9" target="_blank" rel="noopener" style="color:var(--ink)">Abrir en Google Maps <span class="arrow">→</span></a>
+          <a class="btn btn-ghost" href="https://waze.com/ul?q=Paraiso%20del%20Sur%20Panamericana%20Sur%20km%2020.5%20Lima&navigate=yes" target="_blank" rel="noopener">Ir con Waze</a>
+        </div>
+      </div>
+      <div class="map-frame rv" style="--d:.1s">
+        <div class="map-in">
+          <iframe title="Mapa del local: Paraíso del Sur, Panamericana Sur km 20.5" src="https://www.google.com/maps?q=Paraiso+del+Sur,+Panamericana+Sur+km+20.5,+Lima&z=15&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+          <span class="map-tag">Aquí es la boda</span>
+        </div>
       </div>
     </div>
   </section>
