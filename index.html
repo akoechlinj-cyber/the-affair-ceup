@@ -4691,6 +4691,22 @@ async function confirmPurchaseRegistered(sess, ticketData, tries = 6, waitMs = 5
 }
 
 // === MI ENTRADA ===
+function escHtml(v){ return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+// Variante visual de la entrada: General (vino), Free (salvia) o Preferencial (box y pack: negro y oro).
+function ticketVista(t){
+  const tipo = String(t.tipo || '').toLowerCase();
+  const pref = ['box','box-guest','pack-oe','pack-oe-guest'].includes(tipo);
+  const free = tipo === 'free';
+  const nombres = { early:'Early Bird', preventa:'Preventa', venta:'Venta', lifesaver:'Lifesaver', free:'Entrada Free',
+    box:'Box · Representante', 'box-guest':'Box · Invitado', 'pack-oe':'Pack OE · Representante', 'pack-oe-guest':'Pack OE · Integrante' };
+  let etiqueta = nombres[tipo] || 'Tu entrada';
+  if (tipo.startsWith('pack') && t.oeNombre) etiqueta = 'Pack OE · ' + t.oeNombre;
+  if (pref) return { etiqueta, pill:'Entrada preferencial', pillBg:'linear-gradient(110deg,#9C7631 0%,#D9B867 22%,#FFF1C4 50%,#D9B867 78%,#9C7631 100%)', pillTxt:'#0D0A05',
+    foto:'assets/img/coupe.jpg?v=2', fotoPos:'60%', tinta:'#141210', linea:'#CDB98F', acento:'#B4924F', borde:'#B4924F', ingreso:'preferencial' };
+  if (free) return { etiqueta, pill:'Entrada free', pillBg:'#4F5E46', pillTxt:'#F2E3B3',
+    foto:'assets/img/stairs.jpg', fotoPos:'35%', tinta:'#3E4A36', linea:'#B9C2A8', acento:'#66785A', borde:'#66785A', ingreso:'general' };
+  return { etiqueta, pill:'', pillBg:'', pillTxt:'', foto:'assets/img/stairs.jpg', fotoPos:'35%', tinta:'#5B1A1F', linea:'#D8C9AE', acento:'#5B1A1F', borde:'#E4D8C4', ingreso:'general' };
+}
 let myTicketViewRequest = 0;
 async function showMiEntrada(verifiedResponse = null) {
   const sess = getSession();
@@ -4750,136 +4766,49 @@ async function showMiEntrada(verifiedResponse = null) {
   }
   const isVip = t.isVip === true;
   const now = Date.now();
-  const canDownload = !!serverTicket && isApproved(serverTicket.estado) && now >= PARTY_DATE;
+  const canDownload = !!serverTicket && isApproved(serverTicket.estado);
   const diff = PARTY_DATE - now;
   const d = Math.max(0, Math.floor(diff / 86400000));
   const h = Math.max(0, Math.floor((diff % 86400000) / 3600000));
   const m = Math.max(0, Math.floor((diff % 3600000) / 60000));
 
-  if (isVip) {
-    const isPackOE = t.tipo === 'pack-oe' || t.tipo === 'pack-oe-guest';
-    const vipAccentColor = isPackOE ? '#4F5E46' : '#B8935A';
-    const vipAccentColor2 = isPackOE ? '#66785A' : '#9A7444';
-    const vipAccentRgba = isPackOE ? 'rgba(79,94,70,' : 'rgba(184,147,90,';
-    const vipDividerColor = isPackOE ? 'rgba(79,94,70,0.5)' : 'rgba(154,116,68,0.45)';
-    const vipBenefitsBg = isPackOE ? 'rgba(79,94,70,0.14)' : 'rgba(184,147,90,0.14)';
-    const vipBenefitsBorder = isPackOE ? '1px solid rgba(79,94,70,0.45)' : '1px solid rgba(184,147,90,0.45)';
-    const vipQrGlow = isPackOE ? 'rgba(79,94,70,0.3)' : 'rgba(184,147,90,0.3)';
-    const vipTicketStyle = isPackOE
-      ? 'background:linear-gradient(rgba(240,242,234,0.97),rgba(240,242,234,0.97)) padding-box,linear-gradient(90deg,#66785A,#4F5E46,#4F5E46,#4F5E46,#66785A) border-box'
-      : '';
+  // ── Tarjeta de invitación (diseño original). El QR es el mismo que llegó por correo. ──
+  {
+    const tipoT = String(t.tipo || '').toLowerCase();
+    const isPackOE = tipoT === 'pack-oe' || tipoT === 'pack-oe-guest';
+    const esVip = isPackOE || tipoT === 'box' || tipoT === 'box-guest' || t.isVip === true;
+    const nombresTipo = { early:'Early Bird', preventa:'Preventa', venta:'Venta', lifesaver:'Lifesaver', free:'Free',
+      box:'Box VIP', 'box-guest':'Box VIP', 'pack-oe':'Pack OE', 'pack-oe-guest':'Pack OE' };
+    const lbl = nombresTipo[tipoT] || String(t.tipoLabel || '').split('(')[0].trim() || 'General';
+    const busTxt = t.bus === 'si' ? 'Incluido' : t.bus === 'pendiente' ? 'En revisión' : '—';
+    const tercero = esVip ? ['Zona', isPackOE ? 'Pack OE' : 'Box VIP'] : tipoT === 'free' ? ['Tipo', 'Cortesía'] : ['Total', 'S/ ' + escHtml(t.total)];
+    const kicker = isPackOE ? 'Pack OE · Acceso preferente' : esVip ? 'Box VIP · Invitado de honor' : tipoT === 'free' ? 'Invitación de cortesía' : 'Invitación personal';
+    const tidRaw = escHtml(String(t.id || '').replace('NEON-', 'LD-'));
+    const stub = canDownload ? `
+        <p class="kicker" style="margin-bottom:16px">Presenta este código y tu DNI en la entrada</p>
+        <div id="qrbox"></div>
+        <button onclick="downloadTicket()" class="ticket-btn">Descargar invitación</button>
+        <p class="tid">${tidRaw}</p>` : `
+        <div class="lock">
+          <p style="font-family:var(--serif);font-style:italic;font-size:20px">Tu QR aparecerá aquí cuando se apruebe tu entrada</p>
+          <p class="tid">${tidRaw}</p>
+        </div>`;
     cont.innerHTML = `
-      <div class="ticket p-8 relative" style="${vipTicketStyle}">
-        <div class="relative z-10">
-          <div class="flex justify-between items-start mb-4">
-            <div class="flex items-center gap-2">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="${vipAccentColor}" stroke="${vipAccentColor}" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-              <p class="font-black tracking-widest text-xs" style="color:${vipAccentColor} !important">THE AFFAIR · VIP</p>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="${vipAccentColor}" stroke="${vipAccentColor}" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-            </div>
-            <div class="text-right">
-              <p class="text-xs text-gray-400">ID</p>
-              <p class="font-mono text-xs">${t.id.replace('NEON-','LD-').substring(0,16)}...</p>
-            </div>
-          </div>
-          <p class="text-xs text-gray-400 mb-4">28 NOV · 2026 · 21:00</p>
-          <div class="flex items-center gap-3 mt-2">
-            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="${vipAccentColor}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12l4 6-10 13L2 9z"/><path d="M11 3L8 9l4 13 4-13-3-6"/><path d="M2 9h20"/></svg>
-            <div>
-              <p class="text-xs tracking-widest font-bold" style="color:${vipAccentColor} !important">ACCESO VIP</p>
-              <h3 class="text-3xl font-black mt-1">${t.nombres} ${t.apellidos}</h3>
-              <p class="text-sm text-gray-500">${t.tipoDocumento==='PASAPORTE'?'Pasaporte':'DNI'}: ${t.dni}</p>
-            </div>
-          </div>
-          <div class="mt-4 inline-block px-4 py-1 rounded-full text-xs font-bold" style="background:linear-gradient(90deg,${vipAccentColor},${vipAccentColor2});color:#fff !important">${t.tipoLabel || (isPackOE ? "Pack Vows (OEs)" + (t.oeNombre ? " · " + t.oeNombre : "") : (tipoLabels[t.tipo] || "Box VIP"))}</div>
-          <hr class="ticket-divider" style="border-top-color:${vipDividerColor}"/>
-          <div class="grid grid-cols-3 gap-3 text-xs mb-6">
-            <div><p class="text-gray-400">ZONA</p><p class="font-bold" style="color:${vipAccentColor} !important">${isPackOE ? 'PACK VOWS' : 'BOX VIP'}</p></div>
-            <div><p class="text-gray-400">BUS</p><p class="font-bold">${t.bus === 'si' ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#66785A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' : t.bus === 'pendiente' ? '<span style="color:#9A7444">En revisión</span>' : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#DC2626" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>'}</p></div>
-          </div>
-          <div class="rounded-xl p-4 mb-6 text-center" style="background:${vipBenefitsBg};border:${vipBenefitsBorder}">
-            <p class="text-xs font-bold" style="color:${vipAccentColor} !important">BENEFICIOS INCLUIDOS</p>
-            <p class="mt-1 text-sm flex items-center justify-center gap-2" style="color:#24190F !important">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="${vipAccentColor}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 22h8M12 11v11M7 2h10l-2 9a5 5 0 0 1-6 0L7 2z"/></svg>
-              ${isPackOE ? 'Botella standard · Corcho libre + mixer · Acceso preferencial' : 'Mesa privada · Servicio premium · Acceso preferente'}
-            </p>
-          </div>
-          <hr class="ticket-divider" style="border-top-color:${vipDividerColor}"/>
-          ${canDownload ? `
-            <div class="text-center">
-              <div id="qrbox" class="bg-white p-4 rounded-xl inline-block mb-4" style="box-shadow:0 0 20px ${vipQrGlow}"></div>
-              <button onclick="downloadTicket()" class="w-full py-4 rounded-full font-extrabold text-lg" style="background:linear-gradient(90deg,${vipAccentColor},${vipAccentColor2});color:#fff">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline;vertical-align:middle;margin-right:6px"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                DESCARGAR ENTRADA VIP
-              </button>
-            </div>
-          ` : `
-            <div class="text-center">
-              <div class="rounded-2xl p-8 border border-pink-500/30" style="background:rgba(20,13,8,0.85)">
-                <div class="flex justify-center mb-3 pulse">
-                  <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-                </div>
-                <p class="font-bold text-lg mb-2" style="color:rgba(255,255,255,0.9) !important">Tu QR VIP estará disponible</p>
-                <p class="font-bold mb-4" style="color:rgba(255,255,255,0.75) !important">El día de la fiesta</p>
-                <div class="flex gap-2 justify-center">
-                  <div class="rounded-lg p-3 w-16" style="background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.2)"><p class="text-2xl font-black" style="color:#fff !important;font-family:'Jost',sans-serif">${d}</p><p class="text-[10px]" style="color:rgba(255,255,255,0.6) !important;font-family:'Jost',sans-serif">DÍAS</p></div>
-                  <div class="rounded-lg p-3 w-16" style="background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.2)"><p class="text-2xl font-black" style="color:#fff !important;font-family:'Jost',sans-serif">${h}</p><p class="text-[10px]" style="color:rgba(255,255,255,0.6) !important;font-family:'Jost',sans-serif">HORAS</p></div>
-                  <div class="rounded-lg p-3 w-16" style="background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.2)"><p class="text-2xl font-black" style="color:#fff !important;font-family:'Jost',sans-serif">${m}</p><p class="text-[10px]" style="color:rgba(255,255,255,0.6) !important;font-family:'Jost',sans-serif">MIN</p></div>
-                </div>
-              </div>
-            </div>
-          `}
+      <div class="inv-ticket ${esVip ? 'vip' : ''} ${isPackOE ? 'oe' : ''}" data-tilt-ticket>
+        <div class="shine"></div>
+        <div class="wax"><span>A</span></div>
+        <p class="kicker">${kicker}</p>
+        <div class="logo-ink"></div>
+        <p class="honor">tiene el honor de asistir</p>
+        <h3 class="guest">${escHtml(t.nombres)} ${escHtml(t.apellidos)}</h3>
+        <p class="dni">${t.tipoDocumento === 'PASAPORTE' ? 'Pasaporte' : 'DNI'} ${escHtml(t.dni)}</p>
+        <div class="when"><span>Sábado 28 · 11 · 2026</span><i></i><span>Paraíso del Sur</span></div>
+        <div class="facts">
+          <div><small>Entrada</small><b>${escHtml(lbl)}</b></div>
+          <div><small>Bus</small><b>${busTxt}</b></div>
+          <div><small>${tercero[0]}</small><b>${tercero[1]}</b></div>
         </div>
-      </div>`;
-  } else {
-    cont.innerHTML = `
-      <div class="ticket p-8 relative" style="background:linear-gradient(rgba(248,243,234,0.97),rgba(248,243,234,0.97)) padding-box,linear-gradient(90deg,#66785A,#B8935A,#4F5E46,#3A2A1C) border-box">
-        <div class="relative z-10">
-          <div class="flex justify-between items-start mb-4">
-            <div>
-              <p class="font-black tracking-widest text-xs" style="color:#9A7444 !important">THE AFFAIR</p>
-              <p class="text-gray-400 text-xs">28 NOV · 2026 · 21:00</p>
-            </div>
-            <div class="text-right">
-              <p class="text-xs text-gray-400">ID</p>
-              <p class="font-mono text-xs">${String(t.id).replace('NEON-','LD-')}</p>
-            </div>
-          </div>
-          <h3 class="text-3xl font-bold mt-4" style="color:#9A7444 !important">${t.nombres} ${t.apellidos}</h3>
-          <p class="text-gray-300 text-sm">${t.tipoDocumento==='PASAPORTE'?'Pasaporte':'DNI'}: ${t.dni}</p>
-          <hr class="ticket-divider" style="border-top-color:rgba(154,116,68,0.5)"/>
-          <div class="grid grid-cols-3 gap-3 text-xs mb-6">
-            <div><p class="text-gray-400">TIPO</p><p class="font-bold">${t.tipoLabel || (tipoLabels[t.tipo] || "").replace(/\s*\(S\/\d+\)/, "") || String(t.tipo || "").toUpperCase()}</p></div>
-            <div><p class="text-gray-400">BUS</p><p class="font-bold">${t.bus === 'si' ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#66785A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' : t.bus === 'pendiente' ? '<span style="color:#9A7444">En revisión</span>' : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#DC2626" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>'}</p></div>
-          </div>
-          <div class="rounded-xl p-4 mb-6 text-center" style="background:rgba(154,116,68,0.06);border:1px solid rgba(154,116,68,0.15)">
-            <p class="text-xs text-gray-400">TOTAL PAGADO</p>
-            <p class="text-3xl font-black" style="color:#9A7444 !important">S/ ${t.total}</p>
-          </div>
-          <hr class="ticket-divider" style="border-top-color:rgba(154,116,68,0.5)"/>
-          ${canDownload ? `
-            <div class="text-center">
-              <div id="qrbox" class="bg-white p-4 rounded-xl inline-block mb-4"></div>
-              <button onclick="downloadTicket()"
-                class="neon-btn w-full py-4 rounded-full font-extrabold text-lg">⬇️ DESCARGAR ENTRADA</button>
-            </div>
-          ` : `
-            <div class="text-center">
-              <div class="rounded-2xl p-8 border border-pink-500/30" style="background:rgba(20,13,8,0.85)">
-                <div class="flex justify-center mb-3 pulse">
-                  <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-                </div>
-                <p class="font-bold text-lg mb-2" style="color:rgba(255,255,255,0.9) !important">Tu QR estará disponible</p>
-                <p class="font-bold mb-4" style="color:rgba(255,255,255,0.75) !important">El día de la fiesta <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline;vertical-align:middle"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></p>
-                <div class="flex gap-2 justify-center">
-                  <div class="rounded-lg p-3 w-16" style="background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.2)"><p class="text-2xl font-black" style="color:#fff !important;font-family:'Jost',sans-serif">${d}</p><p class="text-[10px]" style="color:rgba(255,255,255,0.6) !important;font-family:'Jost',sans-serif">DÍAS</p></div>
-                  <div class="rounded-lg p-3 w-16" style="background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.2)"><p class="text-2xl font-black" style="color:#fff !important;font-family:'Jost',sans-serif">${h}</p><p class="text-[10px]" style="color:rgba(255,255,255,0.6) !important;font-family:'Jost',sans-serif">HORAS</p></div>
-                  <div class="rounded-lg p-3 w-16" style="background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.2)"><p class="text-2xl font-black" style="color:#fff !important;font-family:'Jost',sans-serif">${m}</p><p class="text-[10px]" style="color:rgba(255,255,255,0.6) !important;font-family:'Jost',sans-serif">MIN</p></div>
-                </div>
-              </div>
-            </div>
-          `}
-        </div>
+        <div class="stub">${stub}</div>
       </div>`;
   }
 
@@ -4935,101 +4864,124 @@ async function showMiEntrada(verifiedResponse = null) {
 
 async function downloadTicket() {
   const sess = getSession();
-  if (!sess || Date.now() < PARTY_DATE) { alert('La descarga aún no está disponible.'); return; }
+  if (!sess) { showSection('login'); return; }
   clearApiCache();
   let response;
   try { response = await api({action:'getMyTicket',email:sess.email}); }
   catch (_) { alert('No se pudo verificar tu entrada. Inténtalo nuevamente.'); return; }
   if (!response?.ticket || !isApproved(response.ticket.estado)) { alert('La entrada debe estar aprobada para descargarla.'); showMiEntrada(); return; }
   saveTicket({...getTicket(),...response.ticket});
-  confetti({ particleCount:200, spread:100, origin:{y:0.6}, colors:['#66785A','#E7D3A1','#C9B48E','#fff'] });
+  try { confetti({ particleCount:160, spread:100, origin:{y:0.6}, colors:['#E7D3A1','#B8935A','#F8F3EA','#9A7444'], scalar:0.9 }); } catch(_) {}
   const t = getTicket();
+  if (!t) return;
+  try { await document.fonts.ready; } catch(_) {}
+  const tipoT = String(t.tipo || '').toLowerCase();
+  const isPackOE = tipoT === 'pack-oe' || tipoT === 'pack-oe-guest';
+  const vip = isPackOE || tipoT === 'box' || tipoT === 'box-guest' || t.isVip === true;
+  const W = 1080, H = 1560;
   const canvas = document.createElement('canvas');
-  canvas.width = 800; canvas.height = 1100;
+  canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext('2d');
+  const ink = vip ? '#F5EEE2' : '#24190F';
+  const soft = vip ? 'rgba(245,238,226,0.6)' : '#76634D';
+  const gold = vip ? '#E7D3A1' : '#7A5A2E';
 
-  const grad = ctx.createLinearGradient(0,0,800,1100);
-  grad.addColorStop(0,'#66785A'); grad.addColorStop(0.5,'#66785A'); grad.addColorStop(1,'#24190F');
-  ctx.fillStyle = grad; ctx.fillRect(0,0,800,1100);
+  // fondo
+  if (vip) { const g = ctx.createLinearGradient(0,0,W,H); g.addColorStop(0, isPackOE ? '#2C3527' : '#2A1D12'); g.addColorStop(1, isPackOE ? '#141A11' : '#110B07'); ctx.fillStyle = g; }
+  else ctx.fillStyle = '#F8F3EA';
+  ctx.fillRect(0,0,W,H);
+  for (let i = 0; i < 9000; i++) { ctx.fillStyle = vip ? 'rgba(255,240,210,0.035)' : 'rgba(90,60,30,0.035)'; ctx.fillRect(Math.random()*W, Math.random()*H, 1.4, 1.4); }
+  ctx.strokeStyle = vip ? 'rgba(231,211,161,0.65)' : 'rgba(154,116,68,0.65)'; ctx.lineWidth = 2; ctx.strokeRect(34,34,W-68,H-68);
+  ctx.strokeStyle = vip ? 'rgba(231,211,161,0.3)' : 'rgba(154,116,68,0.3)'; ctx.lineWidth = 1.5; ctx.strokeRect(48,48,W-96,H-96);
 
-  ctx.fillStyle = 'rgba(226,213,188,0.3)';
-  ctx.beginPath(); ctx.arc(150,150,200,0,Math.PI*2); ctx.fill();
-  ctx.fillStyle = 'rgba(231,211,161,0.2)';
-  ctx.beginPath(); ctx.arc(650,950,220,0,Math.PI*2); ctx.fill();
+  ctx.textAlign = 'center';
+  ctx.fillStyle = gold; ctx.font = '500 22px Jost, sans-serif';
+  const spaced = (s) => s.split('').join(String.fromCharCode(8202, 8202));
+  const kicker = isPackOE ? 'PACK OE · ACCESO PREFERENTE' : vip ? 'BOX VIP · INVITADO DE HONOR' : tipoT === 'free' ? 'INVITACIÓN DE CORTESÍA' : 'INVITACIÓN PERSONAL';
+  ctx.fillText(spaced(kicker), W/2, 140);
 
-  ctx.strokeStyle = 'rgba(245,238,226,0.5)'; ctx.lineWidth = 4;
-  ctx.strokeRect(20,20,760,1060);
+  await new Promise((res) => {
+    const img = new Image();
+    img.onload = () => {
+      const lw = 640, lh = lw * img.height / img.width;
+      const off = document.createElement('canvas'); off.width = lw; off.height = lh;
+      const o = off.getContext('2d');
+      o.drawImage(img, 0, 0, lw, lh);
+      o.globalCompositeOperation = 'source-in';
+      const lg = o.createLinearGradient(0,0,lw,lh);
+      lg.addColorStop(0, vip ? '#C9A66B' : '#7A5A2E'); lg.addColorStop(.45, vip ? '#F3E2B5' : '#B8935A'); lg.addColorStop(1, vip ? '#B8935A' : '#6E5028');
+      o.fillStyle = lg; o.fillRect(0,0,lw,lh);
+      ctx.drawImage(off, (W-lw)/2, 180, lw, lh);
+      res();
+    };
+    img.onerror = () => { ctx.fillStyle = gold; ctx.font = '120px "Pinyon Script", cursive'; ctx.fillText('the Affair', W/2, 330); res(); };
+    img.src = 'assets/img/logo.png';
+  });
 
-  ctx.fillStyle = '#F5EEE2'; ctx.font = '900 32px Jost,sans-serif';
-  ctx.fillText('THE AFFAIR', 60, 100);
-  ctx.fillStyle = 'rgba(255,255,255,0.75)'; ctx.font = '500 18px Jost,sans-serif';
-  ctx.fillText('28 NOV · 2026 · 21:00', 60, 130);
+  ctx.fillStyle = soft; ctx.font = 'italic 400 36px "Cormorant Garamond", serif';
+  ctx.fillText('tiene el honor de asistir', W/2, 530);
+  ctx.fillStyle = ink;
+  let name = ((t.nombres || '') + ' ' + (t.apellidos || '')).trim();
+  let size = 78; ctx.font = `400 ${size}px "Cormorant Garamond", serif`;
+  while (ctx.measureText(name).width > W - 200 && size > 40) { size -= 4; ctx.font = `400 ${size}px "Cormorant Garamond", serif`; }
+  ctx.fillText(name, W/2, 625);
+  ctx.fillStyle = soft; ctx.font = '400 22px Jost, sans-serif';
+  ctx.fillText(spaced((t.tipoDocumento === 'PASAPORTE' ? 'PASAPORTE ' : 'DNI ') + t.dni), W/2, 675);
 
-  ctx.textAlign = 'right'; ctx.font = '500 14px Jost,monospace';
-  ctx.fillText('ID: ' + t.id, 740, 100);
-  ctx.textAlign = 'left';
+  ctx.fillStyle = ink; ctx.font = 'italic 400 40px "Cormorant Garamond", serif';
+  ctx.fillText('Sábado 28 · 11 · 2026  —  Paraíso del Sur', W/2, 760);
 
-  ctx.fillStyle = '#fff'; ctx.font = '900 44px Jost,sans-serif';
-  ctx.fillText((t.nombres + ' ' + t.apellidos).toUpperCase().substring(0,24), 60, 220);
-  ctx.fillStyle = 'rgba(255,255,255,0.75)'; ctx.font = '500 18px Jost,sans-serif';
-  ctx.fillText((t.tipoDocumento==='PASAPORTE'?'Pasaporte: ':'DNI: ') + t.dni, 60, 250);
+  const lineC = vip ? 'rgba(231,211,161,0.35)' : 'rgba(154,116,68,0.35)';
+  ctx.strokeStyle = lineC; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(110,810); ctx.lineTo(W-110,810); ctx.moveTo(110,920); ctx.lineTo(W-110,920);
+  ctx.moveTo(397,810); ctx.lineTo(397,920); ctx.moveTo(683,810); ctx.lineTo(683,920); ctx.stroke();
+  const nombresTipo = { early:'Early Bird', preventa:'Preventa', venta:'Venta', lifesaver:'Lifesaver', free:'Free', box:'Box VIP', 'box-guest':'Box VIP', 'pack-oe':'Pack OE', 'pack-oe-guest':'Pack OE' };
+  const lbl = nombresTipo[tipoT] || String(t.tipoLabel || '').split('(')[0].trim() || 'General';
+  const tercero = vip ? ['ZONA', isPackOE ? 'Pack OE' : 'Box VIP'] : tipoT === 'free' ? ['TIPO', 'Cortesía'] : ['TOTAL', 'S/ ' + t.total];
+  const facts = [['ENTRADA', lbl], ['BUS', t.bus === 'si' ? 'Incluido' : t.bus === 'pendiente' ? 'En revisión' : '—'], tercero];
+  [253, 540, 827].forEach((x, i) => {
+    ctx.fillStyle = soft; ctx.font = '500 17px Jost, sans-serif'; ctx.fillText(spaced(facts[i][0]), x, 852);
+    ctx.fillStyle = ink; ctx.font = '500 30px "Cormorant Garamond", serif'; ctx.fillText(facts[i][1], x, 895);
+  });
 
-  ctx.strokeStyle = 'rgba(255,255,255,0.3)'; ctx.setLineDash([10,10]);
-  ctx.beginPath(); ctx.moveTo(60,290); ctx.lineTo(740,290); ctx.stroke();
-  ctx.setLineDash([]);
+  // perforación
+  ctx.setLineDash([12,10]); ctx.strokeStyle = vip ? 'rgba(231,211,161,0.45)' : 'rgba(154,116,68,0.5)'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(70,985); ctx.lineTo(W-70,985); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = '#0F0A07';
+  ctx.beginPath(); ctx.arc(34,985,26,0,Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(W-34,985,26,0,Math.PI*2); ctx.fill();
 
-  ctx.fillStyle = 'rgba(255,255,255,0.7)'; ctx.font = '600 14px Jost,sans-serif';
-  ctx.fillText('TIPO',60,340); ctx.fillText('BUS',320,340);
-  ctx.fillStyle = '#fff'; ctx.font = '700 18px Jost,sans-serif';
-  ctx.fillText(t.tipoLabel,60,365);
-  ctx.fillText(t.bus==='si'?'Sí ✓':t.bus==='pendiente'?'En revisión':'No',320,365);
-
-  ctx.fillStyle = 'rgba(231,211,161,0.15)'; ctx.fillRect(60,410,680,100);
-  ctx.strokeStyle = 'rgba(231,211,161,0.6)'; ctx.lineWidth = 2; ctx.strokeRect(60,410,680,100);
-  ctx.fillStyle = 'rgba(255,255,255,0.7)'; ctx.font = '600 14px Jost,sans-serif';
-  ctx.textAlign = 'center'; ctx.fillText('TOTAL PAGADO',400,445);
-  ctx.fillStyle = '#E7D3A1'; ctx.font = '900 48px Jost,sans-serif';
-  ctx.fillText('S/ ' + t.total, 400, 495);
-  ctx.textAlign = 'left';
-
+  // QR: el mismo que se ve en Mi Entrada y el que llegó por correo
   const qrCanvas = document.querySelector('#qrbox canvas');
   const qrImg = document.querySelector('#qrbox img');
-
-  const finishCanvas = () => {
-    ctx.fillStyle = 'rgba(255,255,255,0.75)'; ctx.font = '500 14px Jost,sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText('Presenta este QR en la entrada', 400, 840);
-    ctx.strokeStyle = 'rgba(255,255,255,0.3)'; ctx.setLineDash([10,10]);
-    ctx.beginPath(); ctx.moveTo(60,900); ctx.lineTo(740,900); ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.fillStyle = '#E7D3A1'; ctx.font = '700 22px Jost,sans-serif';
-    ctx.fillText('🎵 NOS VEMOS EN LA PISTA 🎵', 400, 960);
-    ctx.fillStyle = 'rgba(255,255,255,0.7)'; ctx.font = '400 14px Jost,sans-serif';
-    ctx.fillText('Esta entrada es personal e intransferible', 400, 1000);
-    ctx.fillText('Lleva tu documento · Edad mínima: 18 años', 400, 1025);
-    ctx.textAlign = 'left';
+  const drawQR = (src) => {
+    ctx.fillStyle = '#fff';
+    const x = (W-330)/2, y = 1030;
+    if (ctx.roundRect) { ctx.beginPath(); ctx.roundRect(x, y, 330, 330, 18); ctx.fill(); } else ctx.fillRect(x, y, 330, 330);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(src, x + 15, y + 15, 300, 300);
+    ctx.imageSmoothingEnabled = true;
+  };
+  const finish = () => {
+    ctx.fillStyle = soft; ctx.font = '400 18px ui-monospace, monospace';
+    ctx.fillText(String(t.id).replace('NEON-', 'LD-'), W/2, 1400);
+    ctx.fillStyle = gold; ctx.font = '64px "Pinyon Script", cursive';
+    ctx.fillText('nos vemos en la pista', W/2, 1470);
+    ctx.fillStyle = soft; ctx.font = '400 17px Jost, sans-serif';
+    ctx.fillText('Entrada personal e intransferible · Llega con tu DNI · +18', W/2, 1510);
+    const sx = W - 150, sy = 150;
+    const sg = ctx.createRadialGradient(sx-14, sy-16, 6, sx, sy, 56);
+    sg.addColorStop(0,'#A8443A'); sg.addColorStop(.5,'#7A2620'); sg.addColorStop(1,'#4E1612');
+    ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(sx, sy, 54, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = 'rgba(255,222,205,0.85)'; ctx.font = '58px "Pinyon Script", cursive'; ctx.fillText('A', sx, sy + 22);
     const link = document.createElement('a');
-    link.download = 'THE AFFAIR-' + t.dni + '.png';
+    link.download = 'theAffair-' + t.dni + '.png';
     link.href = canvas.toDataURL('image/png');
     link.click();
   };
-
-  if (qrCanvas) {
-    ctx.fillStyle = '#fff'; ctx.fillRect(280,560,240,240);
-    ctx.drawImage(qrCanvas, 290, 570, 220, 220);
-    finishCanvas();
-  } else if (qrImg) {
-    const img = new Image();
-    img.onload = () => {
-      ctx.fillStyle = '#fff'; ctx.fillRect(280,560,240,240);
-      ctx.imageSmoothingEnabled = false;
-    ctx.drawImage(img, 290, 570, 220, 220);
-      finishCanvas();
-    };
-    img.src = qrImg.src;
-  } else {
-    finishCanvas();
-  }
+  if (qrCanvas) { drawQR(qrCanvas); finish(); }
+  else if (qrImg) { const im = new Image(); im.onload = () => { drawQR(im); finish(); }; im.src = qrImg.src; }
+  else finish();
 }
 
 // === COUNTDOWN ===
