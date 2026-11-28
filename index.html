@@ -1033,7 +1033,7 @@ body::after{ background:radial-gradient(ellipse at 50% 0%, rgba(212,175,99,.20),
         <div class="menu-row" data-from="2026-11-17T19:45:00-05:00" data-to="2026-11-27T08:00:00-05:00"><div><span class="n">Venta</span></div><span class="lead"></span><span class="p">S/ 125</span></div>
         <div class="menu-row" data-from="2026-11-27T08:00:00-05:00" data-to="2026-11-29" style="border-bottom:none"><div><span class="n">Lifesaver</span></div><span class="lead"></span><span class="p">S/ 140</span></div>
                 <div class="hairline" style="margin:22px 0 18px;background:linear-gradient(90deg,transparent,rgba(122,90,46,.5),transparent)"></div>
-        <div class="menu-row" style="border:none;padding-top:4px"><div><span class="n" style="font-size:22px">Bus</span><span class="d">Ida y vuelta</span></div><span class="lead"></span><span class="p" style="font-size:24px">S/ 20</span></div>
+        <div class="menu-row" style="border:none;padding-top:4px"><div><span class="n" style="font-size:22px">Bus</span><span class="d">Ida y vuelta</span></div><span class="lead"></span><span class="p" style="font-size:24px">S/ 30</span></div>
         <div style="text-align:center;margin-top:26px"><button class="btn btn-gold" data-magnetic onclick="goTickets()" style="color:var(--ink)">Comprar mi entrada <span class="arrow">→</span></button></div>
       </div>
     </div>
@@ -1349,7 +1349,7 @@ body::after{ background:radial-gradient(ellipse at 50% 0%, rgba(212,175,99,.20),
       <li>1 botella corcho libre + 1 mixer (sellados)</li>
       <li>Acceso preferencial, sin filas</li>
       <li>Un solo link para que cada integrante registre sus datos</li>
-      <li>Cada integrante puede agregar bus (+S/20) por su cuenta</li>
+      <li>Cada integrante puede agregar bus (+S/30) por su cuenta</li>
       <li>Disponible desde la Preventa</li>
     </ul>
     <label class="block text-sm mb-2" style="color:rgba(245,238,226,.8);letter-spacing:.08em">Nombre de tu organización estudiantil</label>
@@ -1389,8 +1389,8 @@ body::after{ background:radial-gradient(ellipse at 50% 0%, rgba(212,175,99,.20),
     </div>
     <div class="bp-stub">
       <small>Precio</small>
-      <p class="bp-price">S/ <span id="bp-price">20</span></p>
-      <button id="btn-addon-bus" onclick="selectAddon('addon-bus',20)">Agregar bus</button>
+      <p class="bp-price">S/ <span id="bp-price">30</span></p>
+      <button id="btn-addon-bus" onclick="selectAddon('addon-bus',30)">Agregar bus</button>
       <p class="bp-note" id="bp-note">Se agrega sobre tu entrada aprobada.</p>
     </div>
   </div>
@@ -1630,19 +1630,19 @@ body::after{ background:radial-gradient(ellipse at 50% 0%, rgba(212,175,99,.20),
 <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full font-bold" style="background:transparent;border:1.5px solid #B8935A;color:#B8935A"><svg fill="none" height="13" stroke="#B8935A" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="13"><path d="M10 2h4v4l2 3v11a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V9l2-3V2z"></path><line x1="8" x2="16" y1="13" y2="13"></line></svg> Botella premium</span>
 </div>
 <div class="border-t border-yellow-200/50 pt-4">
-<p class="text-sm mb-1" style="color:#24190F">¿Quieres bus? <span class="font-bold" style="color:#B8935A">(+S/20 adicional)</span></p>
+<p class="text-sm mb-1" style="color:#24190F">¿Quieres bus? <span class="font-bold" style="color:#B8935A">(+S/30 adicional)</span></p>
 <p class="text-xs mb-2" style="color:#76634D">Pagas este monto adicional por separado</p>
 <div class="field-group">
 <span class="icon"><svg fill="none" height="18" stroke="#B8935A" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" viewbox="0 0 24 24" width="18"><path d="M8 6v6"></path><path d="M15 6v6"></path><path d="M2 12h19.6"></path><path d="M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3"></path><circle cx="7" cy="18" r="2"></circle><path d="M9 18h5"></path><circle cx="16" cy="18" r="2"></circle></svg></span>
 <select class="w-full p-3 rounded-lg" id="inv-bus" onchange="updateInvGuestTotal()" required="">
 <option value="">¿Quieres bus?</option>
-<option value="si">Sí, quiero bus (+S/20)</option>
+<option value="si">Sí, quiero bus (+S/30)</option>
 <option value="no">No gracias</option>
 </select>
 </div>
 <div class="hidden mt-3 rounded-lg p-3 text-sm flex items-start gap-2" id="inv-bus-warning" style="background:rgba(184,147,90,0.1);border:1px solid rgba(184,147,90,0.4);color:#24190F">
 <svg fill="none" height="15" stroke="#B8935A" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" style="flex-shrink:0;margin-top:2px" viewbox="0 0 24 24" width="15"><circle cx="12" cy="12" r="10"></circle><line x1="12" x2="12" y1="8" y2="12"></line><line x1="12" x2="12.01" y1="16" y2="16"></line></svg>
-<span>Deberás pagar <b style="color:#B8935A">S/20 adicionales</b> por el bus. Sube tu comprobante:</span>
+<span>Deberás pagar <b style="color:#B8935A">S/30 adicionales</b> por el bus. Sube tu comprobante:</span>
 <input accept="image/*" class="w-full p-2 rounded-lg mt-2" id="inv-comprobante" type="file"/>
 </div>
 </div>
@@ -1773,19 +1773,19 @@ body::after{ background:radial-gradient(ellipse at 50% 0%, rgba(212,175,99,.20),
 <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full font-bold" style="background:transparent;border:1.5px solid #4F5E46;color:#4F5E46"><svg fill="none" height="13" stroke="#4F5E46" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="13"><path d="M10 2h4v4l2 3v11a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V9l2-3V2z"></path><line x1="8" x2="16" y1="13" y2="13"></line></svg> Botella standard + corcho libre y mixer</span>
 </div>
 <div class="border-t border-white/10 pt-4">
-<p class="text-sm mb-1" style="color:#24190F">¿Quieres bus? <span class="font-bold" style="color:#4F5E46">(+S/20 adicional)</span></p>
+<p class="text-sm mb-1" style="color:#24190F">¿Quieres bus? <span class="font-bold" style="color:#4F5E46">(+S/30 adicional)</span></p>
 <p class="text-xs mb-2" style="color:#76634D">Pagas este monto adicional por separado</p>
 <div class="field-group">
 <span class="icon"><svg fill="none" height="18" stroke="#4F5E46" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" viewbox="0 0 24 24" width="18"><path d="M8 6v6"></path><path d="M15 6v6"></path><path d="M2 12h19.6"></path><path d="M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3"></path><circle cx="7" cy="18" r="2"></circle><path d="M9 18h5"></path><circle cx="16" cy="18" r="2"></circle></svg></span>
 <select class="w-full p-3 rounded-lg" id="inv-oe-bus" onchange="updateOEInvTotal()" required="">
 <option value="">¿Quieres bus?</option>
-<option value="si">Sí, quiero bus (+S/20)</option>
+<option value="si">Sí, quiero bus (+S/30)</option>
 <option value="no">No gracias</option>
 </select>
 </div>
 <div class="hidden mt-3 rounded-lg p-3 text-sm flex items-start gap-2" id="inv-oe-extra-warning" style="background:rgba(79,94,70,0.1);border:1px solid rgba(79,94,70,0.4);color:#4F5E46">
 <svg fill="none" height="15" stroke="#4F5E46" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" style="flex-shrink:0;margin-top:2px" viewbox="0 0 24 24" width="15"><circle cx="12" cy="12" r="10"></circle><line x1="12" x2="12" y1="8" y2="12"></line><line x1="12" x2="12.01" y1="16" y2="16"></line></svg>
-<span>Deberás pagar <b>S/20 adicionales</b> por el bus. Sube tu comprobante:</span>
+<span>Deberás pagar <b>S/30 adicionales</b> por el bus. Sube tu comprobante:</span>
 <input accept="image/*" class="w-full p-2 rounded-lg mt-2" id="inv-oe-comprobante" type="file"/>
 </div>
 </div>
@@ -1920,7 +1920,7 @@ body::after{ background:radial-gradient(ellipse at 50% 0%, rgba(212,175,99,.20),
   <button onclick="afterSuccess()" id="success-btn" class="neon-btn px-10 py-4 rounded-full font-bold text-base" style="background:rgba(255,255,255,0.2);border:2px solid rgba(255,255,255,0.6);box-shadow:none">Ver Mi Entrada</button>
 </section>
 <dialog id="support-dialog" class="affair-dialog"><h2>Ayuda con tu compra</h2><p>Escríbenos a ceup@alum.up.edu.pe e indica el correo de tu cuenta y el ID de tu solicitud.</p><a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=ceup%40alum.up.edu.pe&amp;su=Consulta%20sobre%20THE%20AFFAIR%20%C2%B7%20CEUP&amp;body=Hola%2C%20%C2%BFqu%C3%A9%20tal%2C%20CEUP%3F%0A%0ATengo%20un%20problema%20o%20duda%20con%3A%20%5Bescribe%20aqu%C3%AD%20tu%20consulta%5D.%0A%0AMi%20nombre%20es%3A%20%0ACorreo%20de%20mi%20cuenta%3A%20%0AID%20de%20compra%20(si%20corresponde)%3A%20" target="_blank" rel="noopener noreferrer">Abrir correo</a><form method="dialog"><button type="submit">Cerrar</button></form></dialog>
-<dialog id="purchase-info-dialog" class="affair-dialog"><h2>Información de compra</h2><p>THE AFFAIR · 28 de noviembre de 2026 · 21:00.</p><ul><li>Debes tener 18 años el día del evento y completar tus datos y un contacto de emergencia.</li><li>Revisa el importe y los datos del destinatario antes de pagar. El bus es opcional y cuesta S/20.</li><li>Enviar un comprobante registra una solicitud pendiente de revisión. Solo una compra aprobada habilita una entrada válida.</li><li>La descarga del QR se habilita en la fecha del evento. Una compra cancelada no es válida para ingresar.</li></ul><p>El documento completo de términos y condiciones aún no está disponible. Para solicitarlo, escribe a ceup@alum.up.edu.pe.</p><form method="dialog"><button type="submit">Cerrar</button></form></dialog>
+<dialog id="purchase-info-dialog" class="affair-dialog"><h2>Información de compra</h2><p>THE AFFAIR · 28 de noviembre de 2026 · 21:00.</p><ul><li>Debes tener 18 años el día del evento y completar tus datos y un contacto de emergencia.</li><li>Revisa el importe y los datos del destinatario antes de pagar. El bus es opcional y cuesta S/30.</li><li>Enviar un comprobante registra una solicitud pendiente de revisión. Solo una compra aprobada habilita una entrada válida.</li><li>La descarga del QR se habilita en la fecha del evento. Una compra cancelada no es válida para ingresar.</li></ul><p>El documento completo de términos y condiciones aún no está disponible. Para solicitarlo, escribe a ceup@alum.up.edu.pe.</p><form method="dialog"><button type="submit">Cerrar</button></form></dialog>
 <script src="config.js"></script>
 <script>
 const SHEET_URL = window.LAST_DANCE_API_URL || ''; // Configurar solo con nuevo Apps Script
@@ -1985,7 +1985,7 @@ function aplicarTopeBusInvitado() {
     Array.from(sel.options).forEach(opt => {
       if (opt.value === 'si') {
         opt.disabled = busAgotado();
-        opt.text = busClosed === null ? 'Bus: consultar disponibilidad' : busAgotado() ? '🚌 Bus AGOTADO' : 'Sí, quiero bus (+S/20)';
+        opt.text = busClosed === null ? 'Bus: consultar disponibilidad' : busAgotado() ? '🚌 Bus AGOTADO' : 'Sí, quiero bus (+S/30)';
       }
     });
   });
@@ -2963,7 +2963,7 @@ const tipoLabels = {
   early:'Early Bird (S/90)', preventa:'Preventa (S/100)', venta:'Venta general (S/125)', lifesaver:'Lifesaver (S/140)',
   box:'Box VIP · Representante', 'box-guest':'Box VIP · Invitado',
   'pack-oe':'Pack Vows (OEs) · Representante', 'pack-oe-guest':'Pack Vows (OEs) · Integrante',
-  'addon-bus':'Bus (S/20)', free:'Entrada Free (S/0)'
+  'addon-bus':'Bus (S/30)', free:'Entrada Free (S/0)'
 };
 
 function setFormTheme(theme) {
@@ -3003,7 +3003,7 @@ function isApproved(state) { return ['APROBADO','CONFIRMADA'].includes(String(st
 // esto solo da las fechas para mostrar el aviso. Si cambian en Config (bf_inicio/bf_fin), se toman de allá.
 // Fin de Finales: todo el lunes 23 de noviembre (00:00 a 24:00, hora Perú). Misma mecánica que Black Friday.
 const BF_DEFAULT = { nombre:'Fin de Finales', inicio:'2026-11-23T00:00:00-05:00', fin:'2026-11-24T00:00:00-05:00', anuncioDesde:'2026-11-23T00:00:00-05:00',
-  precioTotal:135, precioEntrada:115, precioBus:20, precioNormal:145 };
+  precioTotal:135, precioEntrada:115, precioBus:30, precioNormal:145 };
 let bfServer = null;     // lo que dice getStage (null = aún no consultado)
 let bfClockOffset = 0;   // reloj del servidor - reloj del navegador
 const BF_DEMO = (() => { try { const v = new URLSearchParams(location.search).get('bf'); return ['antes','activa','cierre'].includes(v) ? v : null; } catch (_) { return null; } })();
@@ -3178,27 +3178,27 @@ function renderExtras() {
         </div>
       </div>
       <div class="border-t border-white/10 pt-4">
-        <p class="text-sm text-gray-300 mb-2">¿Quieres bus solo para ti? <span class="font-bold" style="color:${chipColor}">(+S/20)</span></p>
+        <p class="text-sm text-gray-300 mb-2">¿Quieres bus solo para ti? <span class="font-bold" style="color:${chipColor}">(+S/30)</span></p>
         <div class="field-group">
           <span class="icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="${chipColor}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6v6"/><path d="M15 6v6"/><path d="M2 12h19.6"/><path d="M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3"/><circle cx="7" cy="18" r="2"/><path d="M9 18h5"/><circle cx="16" cy="18" r="2"/></svg></span>
           <select id="bus" onchange="updateTotal()" class="w-full p-3 rounded-lg">
             <option value="no">No quiero bus</option>
-            ${busAgotado() ? (busClosed === null ? '<option value="no" disabled>Bus: disponibilidad por confirmar</option>' : '<option value="no" disabled>🚌 Bus AGOTADO</option>') : '<option value="si">Sí, quiero bus (+S/20)</option>'}
+            ${busAgotado() ? (busClosed === null ? '<option value="no" disabled>Bus: disponibilidad por confirmar</option>' : '<option value="no" disabled>🚌 Bus AGOTADO</option>') : '<option value="si">Sí, quiero bus (+S/30)</option>'}
           </select>
         </div>
       </div>
       `;
   } else {
-    // Entrada normal: bus opcional S/20. En Black Friday, entrada de venta + bus = precio promo.
+    // Entrada normal: bus opcional S/30. En Black Friday, entrada de venta + bus = precio promo.
     const bfOn = currentTicket.tipo === 'venta' && bfState() === 'activa', p = bfInfo();
-    const optSi = bfOn ? `Sí, con bus (S/${p.precioTotal} total)` : 'Sí (+S/20)';
+    const optSi = bfOn ? `Sí, con bus (S/${p.precioTotal} total)` : 'Sí (+S/30)';
     const optNo = bfOn ? `No, solo entrada (S/${p.precioNormal - p.precioBus})` : 'No';
     container.innerHTML = `
       <div class="grid md:grid-cols-2 gap-3">
         <div class="field-group self-start">
           <span class="icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9A7444" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6v6"/><path d="M15 6v6"/><path d="M2 12h19.6"/><path d="M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3"/><circle cx="7" cy="18" r="2"/><path d="M9 18h5"/><circle cx="16" cy="18" r="2"/></svg></span>
           <select required id="bus" onchange="updateTotal()" class="w-full p-3 rounded-lg">
-            <option value="" disabled selected hidden>${bfOn ? 'Bus de ida y vuelta' : 'Bus (+S/20)'}</option>
+            <option value="" disabled selected hidden>${bfOn ? 'Bus de ida y vuelta' : 'Bus (+S/30)'}</option>
             ${busAgotado() ? (busClosed === null ? '<option value="no" disabled>Bus: disponibilidad por confirmar</option>' : '<option value="no" disabled>🚌 Bus AGOTADO</option>') : `<option value="si">${optSi}</option>`}
             <option value="no">${optNo}</option>
           </select>
@@ -3285,7 +3285,7 @@ function updateTotal() {
     if (note && !currentTicket.promo && !note.dataset.sticky) note.classList.add('hidden');
   }
   let total = currentTicket.precio;
-  if (busSel === 'si') total += currentTicket.promo ? bfInfo().precioBus : 20;
+  if (busSel === 'si') total += currentTicket.promo ? bfInfo().precioBus : 30;
   document.getElementById('resumen-total').innerText = total;
 }
 
@@ -3823,7 +3823,7 @@ async function submitInvitadoOE(e) {
   if (!emg.ok) { alert('⚠️ ' + emg.msg); return; }
   // Si quiere bus, el comprobante es obligatorio
   if (document.getElementById('inv-oe-bus').value === 'si' && !document.getElementById('inv-oe-comprobante')?.files[0]) {
-    alert('🚌 Para el bus (+S/20) debes subir tu comprobante de pago.'); return;
+    alert('🚌 Para el bus (+S/30) debes subir tu comprobante de pago.'); return;
   }
   const btn = e.submitter || e.target.querySelector('button[type="submit"]');
   btn.disabled = true;
@@ -4589,7 +4589,7 @@ async function submitInvitado(e) {
   if (!emg.ok) { alert('⚠️ ' + emg.msg); return; }
   // Si quiere bus, el comprobante es obligatorio
   if (document.getElementById('inv-bus').value === 'si' && !document.getElementById('inv-comprobante')?.files[0]) {
-    alert('🚌 Para el bus (+S/20) debes subir tu comprobante de pago.'); return;
+    alert('🚌 Para el bus (+S/30) debes subir tu comprobante de pago.'); return;
   }
   const btn = e.submitter || e.target.querySelector('button[type="submit"]');
   btn.disabled = true;
